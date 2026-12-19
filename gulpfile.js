@@ -5,7 +5,6 @@ const autoprefixer = require('gulp-autoprefixer');
 const rename = require('gulp-rename');
 const uglify = require('gulp-uglify');
 const plumber = require('gulp-plumber');
-const sourcemaps = require('gulp-sourcemaps');
 const browserSync = require('browser-sync').create();
 const zip = require('gulp-zip');
 
@@ -35,16 +34,16 @@ const config = {
 
 // 1. CSS Verarbeitung
 function styles() {
-    return gulp.src(config.paths.styles.src)
-        .pipe(sourcemaps.init())
+    // Sourcemaps über gulp selbst (gulp 5) statt gulp-sourcemaps: dessen Abhängigkeiten
+    // (postcss 7, decode-uri-component 0.2) hatten bekannte Lücken ohne Fix.
+    return gulp.src(config.paths.styles.src, { sourcemaps: true })
         .pipe(plumber()) // Verhindert Absturz bei Fehlern
         .pipe(sass().on('error', sass.logError)) // SCSS zu CSS
         .pipe(autoprefixer()) // Fügt Vendor-Prefixes hinzu (-webkit, -moz)
         .pipe(gulp.dest(config.paths.styles.dest)) // Speichert normale CSS
         .pipe(cleanCSS()) // Minifiziert
         .pipe(rename({ suffix: '.min' })) // Benennt in .min.css um
-        .pipe(sourcemaps.write('.'))
-        .pipe(gulp.dest(config.paths.styles.dest))
+        .pipe(gulp.dest(config.paths.styles.dest, { sourcemaps: '.' }))
         .pipe(browserSync.stream()); // Lädt CSS neu ohne Refresh
 }
 
